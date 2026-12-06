@@ -5,8 +5,12 @@ Render for the Docker API and Streamlit Community Cloud for the dashboard.
 
 **Verified:** Neon Free project in AWS eu-west-2 (London), PostgreSQL 16.16, migration
 revision `0008`, direct owner connection and pooled writer/reader connections. Reader
-SELECT and write denial passed on 2026-12-06. Demand and forecast tables are still empty.
-**Pending:** hosted CI, cloud backfill/training/batch, public API and dashboard.
+SELECT and write denial passed on 2026-12-06. Hosted CI and a one-day Elexon backfill also
+passed. Annual backfill now contains 17,520 demand intervals from 2025-12-06 through
+2026-12-05, verified directly in Neon.
+Cloud training/batch and same-run retry are also verified; the seasonal baseline is champion.
+Render API HTTPS checks and all 48 predictions now match Neon. User confirmed Free instance.
+Streamlit public rendering is verified. Scheduling is enabled; first automatic run pending.
 
 ## Plans and resource limits
 
@@ -204,7 +208,40 @@ For failures, rotation, forward schema repair, rollback and cleanup, see
 Record actual run URLs, commit SHAs, verification times and screenshots as each service
 is deployed. Current verified milestone: initial Neon migration and role smoke on
 2026-12-06, revision 0008, database size 8,331,264 bytes; no cloud data/jobs yet.
-Hosted CI, backfill/training/batch, API/dashboard URLs and their verification remain pending.
+The initial milestone above preceded data bootstrap. Subsequent hosted evidence:
+
+- [CI run 47653451169](https://github.com/unky4/GridCast/actions/runs/47653451169): all three jobs passed.
+- [Backfill run 47654763954](https://github.com/unky4/GridCast/actions/runs/47654763954): succeeded
+  on 2026-12-06, commit `b7bc8b98372fbe6b078e54f7d65e42154a6a2ee0`. Read-only Neon verification
+  found 48 real INDO intervals from 2026-12-04 00:00 through 23:30 UTC; database 8,478,720 bytes.
+
+The fourteen bounded annual backfills also succeeded (latest
+[run 47658958066](https://github.com/unky4/GridCast/actions/runs/47658958066)). Neon confirms
+17,520 intervals over [2025-12-06, 2026-12-06), with 15 successful backfill records including
+the initial smoke. Database size after loading history: 13,221,888 bytes.
+Further verified runs on commit `b7bc8b98372fbe6b078e54f7d65e42154a6a2ee0`:
+
+- [Training 47659657197](https://github.com/unky4/GridCast/actions/runs/47659657197): succeeded;
+  model 1 seasonal_naive champion, model 2 ridge rejected by the validation gate.
+- [Batch 47660048034](https://github.com/unky4/GridCast/actions/runs/47660048034): succeeded,
+  including attempt 2; one forecast `35e6ccde-d343-420c-b2d5-6af99e750beb`, 48 values,
+  issued 2026-12-06T14:19:34.342183Z. Two monitoring snapshots are insufficient_data.
+
+Render API: https://gridcast-api-akfm.onrender.com/ . Liveness, readiness, Swagger docs,
+status and latest forecast returned HTTP 200. All 48 target timestamps/predictions and
+model ID matched Neon directly; see [sanitised verification](evidence/render-api-check.json).
+Free instance and After CI Checks Pass setting confirmed by the account owner.
+Render deployment SHA remains a console-side check.
+
+Dashboard: https://gridcast-gc7t3shgwlbcwc3u29zvht.streamlit.app/ . Verified in a clean,
+anonymous Chrome browser on 2026-12-06: real demand chart, model 1 forecast, source/forecast
+freshness and insufficient-data live monitoring. The displayed forecast ID matches the
+API/Neon result. [Actual screenshot](evidence/cloud-dashboard.png).
+
+`CLOUD_SCHEDULES_ENABLED=true` independently verified, set 2026-12-06T14:56:39Z. First
+scheduled batch due 18:17 UTC that day, subject to GitHub delay; no automatic run observed
+at the verification checkpoint. Weekly training Sunday 03:43 UTC. The database/job/API/
+dashboard path works without a local process; scheduled execution still needs observation.
 
 ### Recovery, rotation and shutdown
 

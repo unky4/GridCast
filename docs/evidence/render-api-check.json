@@ -1,0 +1,39 @@
+{
+  "api_base_url": "https://gridcast-api-akfm.onrender.com",
+  "verified_at": "2026-12-06T14:42:27.570083+00:00",
+  "endpoints": {
+    "/health/live": {
+      "http_status": 200
+    },
+    "/health/ready": {
+      "http_status": 200
+    },
+    "/docs": {
+      "http_status": 200
+    },
+    "/v1/status": {
+      "http_status": 200
+    },
+    "/v1/forecasts/latest": {
+      "http_status": 200
+    }
+  },
+  "source_status": {
+    "latest_interval": "2026-12-06T13:30:00Z",
+    "last_new_observation": "2026-12-06T14:19:29.271667Z",
+    "age_seconds": 4348.157323,
+    "status": "fresh",
+    "source": "elexon",
+    "metric": "indo",
+    "last_successful_ingestion": "2026-12-06T14:23:04.373969Z"
+  },
+  "forecast": {
+    "forecast_run_id": "35e6ccde-d343-420c-b2d5-6af99e750beb",
+    "model_version_id": 1,
+    "model_type": "seasonal_naive",
+    "issued_at": "2026-12-06T14:19:34.342183Z",
+    "status": "fresh",
+    "point_count": 48
+  },
+  "matches_neon": true
+}

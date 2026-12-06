@@ -213,5 +213,5 @@ explicit approval.
 
 Follow [the guided cloud runbook](CLOUD.md) for account creation, private secret entry,
 explicit migration, bounded bootstrap, workflow retries, Render CI gating, Streamlit,
-quotas, rollback and shutdown. Neon schema and runtime access are verified; hosted
-jobs, API and dashboard deployment remain pending.
+quotas, rollback and shutdown. Neon, manual hosted jobs, public API and dashboard are
+verified. Schedules are enabled; check Actions for the first actual scheduled run.

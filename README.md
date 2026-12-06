@@ -8,6 +8,9 @@ a useful forecast also means dealing with missing observations, revisions, dayli
 time and delayed outcomes. GridCast keeps that whole process inspectable: from the source
 interval through the model version to the prediction and its eventual error.
 
+**Dashboard:** [Open GridCast](https://gridcast-gc7t3shgwlbcwc3u29zvht.streamlit.app/) ·
+**API:** [Interactive documentation](https://gridcast-api-akfm.onrender.com/docs)
+
 The models are deliberately simple: a weekly seasonal baseline and Ridge regression.
 The focus is on repeatable forecasts, explicit data timing and understanding when a model
 helps. This is a personal, non-commercial project.
@@ -43,8 +46,18 @@ API responses and dashboard health. Real Elexon demand has also been used for a 
 historical replay. The [model card](docs/MODEL_CARD.md) documents the assumptions and results.
 
 Cloud setup is in progress. Neon PostgreSQL 16 is migrated to revision `0008`, with separate
-writer and reader roles and verified reader write denial. GitHub-hosted jobs, the Render API
-and the public Streamlit dashboard have not yet been verified. There is no public demo URL yet.
+writer and reader roles and verified reader write denial. GitHub CI and a one-day cloud
+backfill have passed. Cloud training and batch forecasting are verified, including a retry
+that preserved the same 48-value forecast. The [Render API](https://gridcast-api-akfm.onrender.com/docs)
+is deployed and its 48 predictions have been checked against Neon. The public Streamlit
+dashboard has been verified in an anonymous browser. Four daily batch runs and weekly
+training are enabled; the first automatic run has not yet been observed. Free hosting
+can sleep between requests.
+
+![Public dashboard with real Elexon demand and a stored forecast](docs/evidence/cloud-dashboard.png)
+
+Captured on 2026-12-06. The seasonal baseline is serving; live monitoring is waiting for
+matured outcomes. Prediction bands are absent until a separate calibration run is available.
 
 ## Run locally
 

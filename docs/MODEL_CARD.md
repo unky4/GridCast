@@ -127,3 +127,13 @@ Measured training/tracking time with healthy MLflow: 0.83 seconds. Near-zero syn
 validation error follows the repeating fixture formula; it is not evidence of live skill.
 Existing synthetic revisions affect the held-out test. Evidence is in
 [synthetic-training.json](evidence/synthetic-training.json), including query/data/code hashes and model/run IDs.
+
+## First cloud training run
+
+[Training run 47659657197](https://github.com/unky4/GridCast/actions/runs/47659657197)
+succeeded on 2026-12-06 with real INDO history. On the 672 common validation intervals,
+coverage was 100%; seasonal baseline MAE was 1693.68 MW, Ridge MAE 1974.34 MW.
+The validation gate rejected Ridge and selected the baseline as champion (model 1).
+Training cutoff was 2026-11-08T00:00Z. These are retrospective scores under the availability
+assumptions above; they do not establish live forecast performance. The first cloud batch
+persisted 48 predictions using the baseline; monitoring initially has insufficient outcomes.
