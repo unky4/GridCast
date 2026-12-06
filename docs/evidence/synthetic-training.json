@@ -1,0 +1,64 @@
+{
+  "label": "SYNTHETIC demand; no real-performance claim",
+  "mlflow_run_id": "e08703f9c83a45fcb9b6d33b25c7f24c",
+  "pipeline_status": "succeeded",
+  "active_model_version": 2,
+  "artifact_matches_sql": true,
+  "fresh_process_prediction_mw": 30000.0,
+  "metrics": {
+    "validation_ridge_mae_mw": 7.934756251069475e-07,
+    "validation_ridge_rmse_mw": 8.826580009360297e-07,
+    "validation_ridge_bias_mw": 1.0516949483532754e-08,
+    "validation_ridge_samples": 667.0,
+    "validation_ridge_coverage": 0.9925595238095238,
+    "validation_baseline_mae_mw": 0.0,
+    "validation_baseline_rmse_mw": 0.0,
+    "validation_baseline_bias_mw": 0.0,
+    "validation_baseline_samples": 667.0,
+    "validation_baseline_coverage": 0.9925595238095238,
+    "test_ridge_mae_mw": 8.64864938494946,
+    "test_ridge_rmse_mw": 32.215490652015156,
+    "test_ridge_bias_mw": -8.648648636550599,
+    "test_ridge_samples": 666.0,
+    "test_ridge_coverage": 0.9910714285714286,
+    "test_baseline_mae_mw": 8.64864864864865,
+    "test_baseline_rmse_mw": 32.21549065027317,
+    "test_baseline_bias_mw": -8.64864864864865,
+    "test_baseline_samples": 666.0,
+    "test_baseline_coverage": 0.9910714285714286,
+    "train_samples": 2620.0,
+    "overall_coverage": 0.9150462962962963,
+    "runtime_seconds": 0.8281626999378204
+  },
+  "params": {
+    "alpha": "1.0",
+    "features": "['demand_lag_168h_mw', 'hour_sin', 'hour_cos', 'weekday', 'weekend']",
+    "source": "synthetic",
+    "start": "2026-09-07 00:00:00+00:00",
+    "training_cutoff_exclusive": "2026-11-08 00:00:00+00:00",
+    "test_start": "2026-11-22 00:00:00+00:00",
+    "end": "2026-12-06 00:00:00+00:00",
+    "extraction_cutoff": "2026-12-06 09:27:09.067517+00:00",
+    "code_sha": "uncommitted",
+    "evaluation": "retrospective daily 48-step issuance; ingestion history ignored",
+    "dataset_sha256": "132665562cc1aff1dd0a5c819f227529b3da7ed97e8196a9e4e55ab2b0b9edf7",
+    "query_sha256": "3779815e6b3fccee85a0990e62b945c5b109bdef7b1cfb876451e45f23c22154",
+    "code_content_sha256": "b8f482f624f10844e9e3010c043ef2a4601128c8f9e2493e2af052370d4ea668"
+  },
+  "model_versions": [
+    {
+      "model_version_id": 2,
+      "model_type": "seasonal_naive",
+      "status": "champion",
+      "training_cutoff": "2026-11-08 00:00:00+00:00",
+      "mlflow_run_id": "e08703f9c83a45fcb9b6d33b25c7f24c"
+    },
+    {
+      "model_version_id": 3,
+      "model_type": "ridge",
+      "status": "rejected",
+      "training_cutoff": "2026-11-08 00:00:00+00:00",
+      "mlflow_run_id": "e08703f9c83a45fcb9b6d33b25c7f24c"
+    }
+  ]
+}

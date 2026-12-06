@@ -1,0 +1,137 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Least privilege: the workflow only needs to read the repository. No secrets are used.
+permissions:
+  contents: read
+
+# Cancel superseded runs for the same branch/PR.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint and test (Python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Actions are pinned to full commit SHAs (tag shown in the comment), resolved from
+      # the GitHub API on 2026-12-06. Update deliberately, not automatically.
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/dev.txt
+
+      - name: Install pinned dependencies and the package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements/dev.txt
+          python -m pip install -r dashboard/requirements.txt
+          python -m pip install --no-deps -e .
+
+      - name: Ruff lint
+        run: ruff check .
+
+      - name: Ruff format check
+        run: ruff format --check .
+
+      - name: Unit tests (no database, no network)
+        # Live API smoke tests are opt-in (GRIDCAST_LIVE_TESTS=1) and never run in CI.
+        run: pytest -q -m "not integration and not live"
+
+      - name: CLI smoke check
+        run: |
+          python -m gridcast --help
+          python -m gridcast smoke
+
+  integration:
+    name: PostgreSQL integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Throwaway database that exists only for this job. Never a cloud database and no secrets:
+    # every password below is a CI-only placeholder for a container destroyed after the job.
+    services:
+      postgres:
+        image: postgres:16.16-bookworm
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      TEST_MIGRATION_DATABASE_URL: postgresql://gridcast_owner:ci-only-owner@localhost:5432/gridcast_test
+      TEST_DATABASE_URL: postgresql://gridcast_writer:ci-only-writer@localhost:5432/gridcast_test
+      TEST_API_DATABASE_URL: postgresql://gridcast_reader:ci-only-reader@localhost:5432/gridcast_test
+      # Fail (instead of skip) when the database is unavailable.
+      GRIDCAST_REQUIRE_DB_TESTS: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements/dev.txt
+
+      - name: Install pinned dependencies and the package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements/dev.txt
+          python -m pip install -r dashboard/requirements.txt
+          python -m pip install --no-deps -e .
+
+      - name: Create roles and the test database (same script as local Compose)
+        env:
+          SERVICE_ID: ${{ job.services.postgres.id }}
+        run: |
+          docker cp sql/roles "${SERVICE_ID}:/gridcast-roles"
+          docker exec \
+            -e GRIDCAST_OWNER_PASSWORD=ci-only-owner \
+            -e GRIDCAST_WRITER_PASSWORD=ci-only-writer \
+            -e GRIDCAST_READER_PASSWORD=ci-only-reader \
+            -e GRIDCAST_ROLES_SQL=/gridcast-roles/app_roles.sql \
+            -e GRIDCAST_DATABASES=gridcast_test \
+            -e POSTGRES_USER=postgres \
+            "${SERVICE_ID}" bash /gridcast-roles/init_local.sh
+
+      - name: Integration tests
+        run: pytest -q -m integration
+
+  docker:
+    name: Docker fixture acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Build and verify local stack
+        run: python docker/smoke.py
+      - name: Stop ephemeral stack (preserve volumes until runner disposal)
+        if: always()
+        run: docker compose --env-file docker/compose-smoke.env -p gridcast-phase8 --profile jobs down

@@ -1,0 +1,53 @@
+# Keep the Docker build context small and free of secrets.
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+secrets/
+.secrets/
+.streamlit/secrets.toml
+
+# Version control, CI and editor files
+.git/
+.github/
+.idea/
+.vscode/
+.claude/
+
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local data, databases and ML artifacts
+/data/
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+pgdata/
+mlruns/
+mlartifacts/
+/artifacts/
+private/
+
+# Documentation and tests are not needed in runtime images
+docs/
+tests/
+
+.agents/
+.codex/
+.aws/

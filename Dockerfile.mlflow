@@ -1,0 +1,7 @@
+FROM python:3.12.12-slim-bookworm
+WORKDIR /app
+RUN groupadd --gid 10001 gridcast && useradd --uid 10001 --gid gridcast --create-home gridcast && mkdir /mlflow && chown gridcast:gridcast /mlflow
+COPY requirements/base.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+USER gridcast
+CMD ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--workers", "1", "--allowed-hosts", "localhost:*,127.0.0.1:*,mlflow:*", "--backend-store-uri", "sqlite:////mlflow/tracking.db", "--artifacts-destination", "/mlflow/artifacts", "--serve-artifacts"]

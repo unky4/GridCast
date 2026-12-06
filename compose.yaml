@@ -1,0 +1,143 @@
+# GridCast local stack. Migrations are explicit; runtime roles cannot perform DDL.
+#
+#   docker compose up -d db          # start (first start also creates roles and databases)
+#   docker compose ps                # STATUS should show "(healthy)"
+#   docker compose exec db psql -U gridcast_owner -d gridcast
+#   docker compose down              # stop; data stays in the named volume
+#   docker compose down -v           # stop AND delete all local database data
+#
+# Every password below is a local-only example default. Override them in a git-ignored
+# `.env` file (see .env.example). Never reuse them for any cloud database.
+
+name: gridcast
+
+services:
+  mlflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.mlflow
+    ports:
+      - "127.0.0.1:${GRIDCAST_MLFLOW_PORT:-5000}:5000"
+    volumes:
+      - gridcast_mlflow:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=5)"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 1536m
+  db:
+    # Pinned major.minor on Debian; PostgreSQL 16 is the spec's version (supported to Nov 2028).
+    # Upgrade deliberately: a new *major* version needs a dump/restore of the volume.
+    image: postgres:16.16-bookworm
+    restart: unless-stopped
+    environment:
+      # Bootstrap superuser: used only by the init script and for admin work, never by the app.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres-local-only}
+      POSTGRES_DB: postgres
+      # Passwords for the application roles, read by sql/roles/init_local.sh on first start.
+      GRIDCAST_OWNER_PASSWORD: ${GRIDCAST_OWNER_PASSWORD:-owner-local-only}
+      GRIDCAST_WRITER_PASSWORD: ${GRIDCAST_WRITER_PASSWORD:-writer-local-only}
+      GRIDCAST_READER_PASSWORD: ${GRIDCAST_READER_PASSWORD:-reader-local-only}
+      GRIDCAST_ROLES_SQL: /gridcast/roles/app_roles.sql
+      # Store and display timestamps in UTC by default.
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+      # Bound to 127.0.0.1 only, so other machines on your network cannot reach it.
+      - "127.0.0.1:${GRIDCAST_DB_PORT:-5432}:5432"
+    volumes:
+      # Named volume: data survives `docker compose down` and container re-creation.
+      - gridcast_pgdata:/var/lib/postgresql/data
+      # Scripts in /docker-entrypoint-initdb.d run ONLY when the data volume is empty.
+      - ./sql/roles/init_local.sh:/docker-entrypoint-initdb.d/10-gridcast-init.sh:ro
+      - ./sql/roles:/gridcast/roles:ro
+    healthcheck:
+      # Ready only when the application database accepts connections.
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gridcast -h 127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    # Modest local resource limits; enough for this project's data volumes.
+    shm_size: 256mb
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+  api:
+    build:
+      context: .
+      target: api
+    environment:
+      GRIDCAST_ENV: local
+      API_DATABASE_URL: postgresql://gridcast_reader:${GRIDCAST_READER_PASSWORD:-reader-local-only}@db:5432/gridcast
+      PORT: 8000
+    ports:
+      - "127.0.0.1:${GRIDCAST_API_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=5)"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+    mem_limit: 512m
+  dashboard:
+    build:
+      context: .
+      target: dashboard
+    environment:
+      API_BASE_URL: http://api:8000
+    ports:
+      - "127.0.0.1:${GRIDCAST_DASHBOARD_PORT:-8501}:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=5)"]
+      interval: 5s
+      timeout: 6s
+      retries: 12
+    mem_limit: 768m
+  jobs:
+    profiles: [jobs]
+    build:
+      context: .
+      target: jobs
+    environment:
+      GRIDCAST_ENV: local
+      DATABASE_URL: postgresql://gridcast_writer:${GRIDCAST_WRITER_PASSWORD:-writer-local-only}@db:5432/gridcast
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MLFLOW_HTTP_REQUEST_MAX_RETRIES: 2
+      MLFLOW_HTTP_REQUEST_TIMEOUT: 15
+    depends_on:
+      db:
+        condition: service_healthy
+      mlflow:
+        condition: service_healthy
+    mem_limit: 1536m
+  migrate:
+    profiles: [jobs]
+    build:
+      context: .
+      target: jobs
+    environment:
+      GRIDCAST_ENV: local
+      MIGRATION_DATABASE_URL: postgresql://gridcast_owner:${GRIDCAST_OWNER_PASSWORD:-owner-local-only}@db:5432/gridcast
+    entrypoint: [alembic]
+    command: [upgrade, head]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  gridcast_mlflow:
+  gridcast_pgdata:

@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+pydantic-settings
+sqlalchemy
+psycopg[binary]
+tzdata

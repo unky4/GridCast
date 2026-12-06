@@ -1,0 +1,72 @@
+# --- Secrets and environment files (never commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets/
+.secrets/
+.streamlit/secrets.toml
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.venv/
+venv/
+env/
+
+# --- Test, lint and coverage caches ---
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# --- Local data, databases and ML artifacts ---
+/data/
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
+pgdata/
+mlruns/
+mlartifacts/
+mlflow.db
+/artifacts/
+
+# --- Private material (keep out of the public repository) ---
+private/
+notes/private/
+
+# --- Editors and OS ---
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# --- Claude Code local settings ---
+.claude/settings.local.json
+
+# Local MLflow tracking state
+mlruns/
+mlartifacts/
+*.db
+
+# Allowlisted cloud export is uploaded only by trusted Actions, never committed.
+/tracking-summary.json
+
+# Local planning notes and editor instructions
+/AGENTS.md
+/CLAUDE.md
+/docs/build/
+/docs/PROGRESS.md
+# Superseded local screenshot; capture a current deployment before publishing images.
+/docs/evidence/synthetic-dashboard.png

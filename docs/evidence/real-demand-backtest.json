@@ -1,0 +1,102 @@
+{
+  "report": {
+    "end": "2026-12-06T00:00:00+00:00",
+    "test": [
+      {
+        "mae_mw": 1763.3392857142858,
+        "bias_mw": 367.4702380952381,
+        "rmse_mw": 2081.505637810788,
+        "samples": 168,
+        "coverage": 0.8154761904761905,
+        "width_mw": 6052.0,
+        "lead_hours": "0\u20136"
+      },
+      {
+        "mae_mw": 2522.1071428571427,
+        "bias_mw": 450.57142857142856,
+        "rmse_mw": 2840.455528105106,
+        "samples": 168,
+        "coverage": 1.0,
+        "width_mw": 13442.0,
+        "lead_hours": "6\u201312"
+      },
+      {
+        "mae_mw": 2788.3035714285716,
+        "bias_mw": 359.9702380952381,
+        "rmse_mw": 3144.534575486263,
+        "samples": 168,
+        "coverage": 1.0,
+        "width_mw": 14572.0,
+        "lead_hours": "12\u201318"
+      },
+      {
+        "mae_mw": 2059.1071428571427,
+        "bias_mw": 666.6904761904761,
+        "rmse_mw": 2414.3375977096257,
+        "samples": 168,
+        "coverage": 0.8214285714285714,
+        "width_mw": 7170.0,
+        "lead_hours": "18\u201324"
+      }
+    ],
+    "caveat": "Revised backfill and serial dependence: nominal 95%, not guaranteed coverage. Daily replay lead buckets may differ from intraday live issuances.",
+    "method": "absolute residual order statistic by 6h lead",
+    "source": "elexon",
+    "missing": 0,
+    "expected": 2016,
+    "radii_mw": [
+      3026.0,
+      6721.0,
+      7286.0,
+      3585.0
+    ],
+    "evaluation": "retrospective frozen model; daily 48-step issuances; ingestion history ignored",
+    "model_type": "seasonal_naive",
+    "test_start": "2026-11-22T00:00:00+00:00",
+    "calibration": [
+      {
+        "mae_mw": 1523.279761904762,
+        "bias_mw": -809.1309523809524,
+        "rmse_mw": 1781.782141899081,
+        "samples": 336,
+        "coverage": 0.9553571428571429,
+        "width_mw": 6052.0,
+        "lead_hours": "0\u20136"
+      },
+      {
+        "mae_mw": 2954.7083333333335,
+        "bias_mw": -832.672619047619,
+        "rmse_mw": 3521.98592010652,
+        "samples": 336,
+        "coverage": 0.9553571428571429,
+        "width_mw": 13442.0,
+        "lead_hours": "6\u201312"
+      },
+      {
+        "mae_mw": 2785.7291666666665,
+        "bias_mw": -1395.889880952381,
+        "rmse_mw": 3477.4394918737057,
+        "samples": 336,
+        "coverage": 0.9553571428571429,
+        "width_mw": 14572.0,
+        "lead_hours": "12\u201318"
+      },
+      {
+        "mae_mw": 1667.2738095238096,
+        "bias_mw": -1553.1309523809523,
+        "rmse_mw": 1981.3771605580177,
+        "samples": 336,
+        "coverage": 0.9553571428571429,
+        "width_mw": 7170.0,
+        "lead_hours": "18\u201324"
+      }
+    ],
+    "test_samples": 672,
+    "dataset_sha256": "30ce6b452fc537d2239f0f8b2c6d8742565a7445a5523ebe692eae6293b3be11",
+    "model_version_id": 6,
+    "nominal_coverage": 0.95,
+    "calibration_start": "2026-10-25T00:00:00+00:00",
+    "calibration_samples": 1344
+  },
+  "finished_at": "2026-12-06T11:25:27.134093+00:00"
+}
