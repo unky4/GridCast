@@ -214,4 +214,5 @@ explicit approval.
 Follow [the guided cloud runbook](CLOUD.md) for account creation, private secret entry,
 explicit migration, bounded bootstrap, workflow retries, Render CI gating, Streamlit,
 quotas, rollback and shutdown. Neon, manual hosted jobs, public API and dashboard are
-verified. Schedules are enabled; check Actions for the first actual scheduled run.
+verified. A genuine scheduled batch has succeeded; continue checking Actions for failed
+or missed runs. Weekly training is configured but its first scheduled execution is pending.

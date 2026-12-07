@@ -45,14 +45,16 @@ The local Docker pipeline has been tested from ingestion through training, forec
 API responses and dashboard health. Real Elexon demand has also been used for a local
 historical replay. The [model card](docs/MODEL_CARD.md) documents the assumptions and results.
 
-Cloud setup is in progress. Neon PostgreSQL 16 is migrated to revision `0008`, with separate
+The cloud pipeline is deployed. Neon PostgreSQL 16 is migrated to revision `0008`, with separate
 writer and reader roles and verified reader write denial. GitHub CI and a one-day cloud
 backfill have passed. Cloud training and batch forecasting are verified, including a retry
 that preserved the same 48-value forecast. The [Render API](https://gridcast-api-akfm.onrender.com/docs)
 is deployed and its 48 predictions have been checked against Neon. The public Streamlit
 dashboard has been verified in an anonymous browser. Four daily batch runs and weekly
-training are enabled; the first automatic run has not yet been observed. Free hosting
-can sleep between requests.
+training are enabled. A genuine scheduled batch succeeded on 2026-12-07, and its new
+48-value forecast was verified in Neon and the public API. Weekly training is configured
+but its first scheduled execution has not yet been observed. Free hosting can sleep
+between requests.
 
 ![Public dashboard with real Elexon demand and a stored forecast](docs/evidence/cloud-dashboard.png)
 

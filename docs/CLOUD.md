@@ -10,7 +10,9 @@ passed. Annual backfill now contains 17,520 demand intervals from 2025-12-06 thr
 2026-12-05, verified directly in Neon.
 Cloud training/batch and same-run retry are also verified; the seasonal baseline is champion.
 Render API HTTPS checks and all 48 predictions now match Neon. User confirmed Free instance.
-Streamlit public rendering is verified. Scheduling is enabled; first automatic run pending.
+Streamlit public rendering is verified. A genuine scheduled batch also succeeded on
+2026-12-07; its 48-value forecast matches Neon and the public API. Weekly retraining is
+configured; its first scheduled execution has not yet been observed.
 
 ## Plans and resource limits
 
@@ -239,9 +241,17 @@ freshness and insufficient-data live monitoring. The displayed forecast ID match
 API/Neon result. [Actual screenshot](evidence/cloud-dashboard.png).
 
 `CLOUD_SCHEDULES_ENABLED=true` independently verified, set 2026-12-06T14:56:39Z. First
-scheduled batch due 18:17 UTC that day, subject to GitHub delay; no automatic run observed
-at the verification checkpoint. Weekly training Sunday 03:43 UTC. The database/job/API/
-dashboard path works without a local process; scheduled execution still needs observation.
+scheduled slot at 18:17 UTC that day did not produce an observed run during the evening
+checks. Subsequently [scheduled run 47720923639](https://github.com/unky4/GridCast/actions/runs/47720923639)
+succeeded, created 2026-12-07T00:13:13Z and completed 00:14:25Z, on commit
+`7c5c527b2c7d4d20cdb477173416fbb31511d202`. These are observed event times, not evidence
+of exact cron delivery or attribution to a particular slot. The cron remains unchanged.
+Neon contains one completed 48-point forecast for its invocation key, issued
+2026-12-07T00:14:18.539441Z, model 1, ID `af6254aa-7e57-482a-842a-2ad7c26dc352`;
+the public API serves the same ID and 48 points. See
+[scheduled-run verification](evidence/scheduled-batch-check.json).
+Weekly training remains configured Sunday 03:43 UTC. The scheduled batch path works
+without a local process; GitHub delivery time remains best effort.
 
 ### Recovery, rotation and shutdown
 

@@ -1,0 +1,20 @@
+{
+  "verified_at": "2026-12-07T05:21:07.152327+00:00",
+  "workflow_url": "https://github.com/unky4/GridCast/actions/runs/47720923639",
+  "event": "schedule",
+  "source_sha": "7c5c527b2c7d4d20cdb477173416fbb31511d202",
+  "forecast": {
+    "forecast_run_id": "af6254aa-7e57-482a-842a-2ad7c26dc352",
+    "issued_at": "2026-12-07 00:14:18.539441+00:00",
+    "model_version_id": 1,
+    "status": "completed",
+    "points": 48
+  },
+  "public_api_matches": true,
+  "monitoring_status_counts": [
+    [
+      "insufficient_data",
+      3
+    ]
+  ]
+}
