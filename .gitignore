@@ -52,9 +52,6 @@ notes/private/
 .DS_Store
 Thumbs.db
 
-# --- Claude Code local settings ---
-.claude/settings.local.json
-
 # Local MLflow tracking state
 mlruns/
 mlartifacts/
@@ -62,11 +59,3 @@ mlartifacts/
 
 # Allowlisted cloud export is uploaded only by trusted Actions, never committed.
 /tracking-summary.json
-
-# Local planning notes and editor instructions
-/AGENTS.md
-/CLAUDE.md
-/docs/build/
-/docs/PROGRESS.md
-# Superseded local screenshot; capture a current deployment before publishing images.
-/docs/evidence/synthetic-dashboard.png

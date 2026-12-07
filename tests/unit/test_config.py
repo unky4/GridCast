@@ -87,7 +87,7 @@ def test_committed_env_example_is_valid_local_configuration() -> None:
     env_example = Path(__file__).resolve().parents[2] / ".env.example"
     settings = Settings(_env_file=env_example)
     assert settings.gridcast_env == "local"
-    # Phase 2: the template holds LOCAL-ONLY example URLs for the Compose database, one per
+    # The template holds LOCAL-ONLY example URLs for the Compose database, one per
     # role. They must never point anywhere but this machine.
     expected_users = {
         "database_url": "gridcast_writer",

@@ -14,7 +14,7 @@ COMPOSE = [
     "--env-file",
     "docker/compose-smoke.env",
     "-p",
-    "gridcast-phase8",
+    "gridcast-smoke",
     "--profile",
     "jobs",
 ]

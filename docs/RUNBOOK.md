@@ -214,5 +214,65 @@ explicit approval.
 Follow [the guided cloud runbook](CLOUD.md) for account creation, private secret entry,
 explicit migration, bounded bootstrap, workflow retries, Render CI gating, Streamlit,
 quotas, rollback and shutdown. Neon, manual hosted jobs, public API and dashboard are
-verified. A genuine scheduled batch has succeeded; continue checking Actions for failed
-or missed runs. Weekly training is configured but its first scheduled execution is pending.
+verified. Scheduled batches run four times a day (GitHub may delay or skip a slot); weekly
+training runs on Sundays at 03:43 UTC. Check Actions for failed or missed runs.
+
+## Incident playbook
+
+Each entry: what you see → what to check → what to do. Commands use the writer
+configuration unless stated; cloud equivalents are the manual `workflow_dispatch` runs.
+
+**Stale forecast or stale data.** Dashboard/`/v1/status` shows `stale`. Check the Actions
+run list for a missed or failed batch, then `analytics.run_health`. If the schedule simply
+did not fire, dispatch *Cloud batch* manually. If it failed, read the failing step's log and
+the parent run's details. Never re-label an old forecast as current; the API keeps
+reporting it as stale until a new issuance succeeds.
+
+**Bad source data.** Validation rejects an entire malformed response (run fails, nothing
+loaded) or individual impossible rows (counted in run details). Rejected rows stay missing;
+they are never filled. Inspect `raw.ingestion_batches` samples for that run, then rerun the
+same bounded window after the source corrects itself. Repeat ingestion is idempotent.
+
+**Missing weekly lags.** Inference fails explicitly when the value from exactly 168 hours
+earlier is absent; nothing is published. List gaps with
+`python -m gridcast db query demand_gaps -p source=elexon -p metric=indo -p start=... -p end=...`,
+backfill those settlement dates with `python -m gridcast backfill --start ... --end ...`, and
+rerun the batch. If the source has no data for the gap, forecasts for affected targets
+remain unavailable; there is no silent fallback.
+
+**Failed promotion.** A training run that rejects Ridge still succeeds: the candidate is
+recorded with its metrics and the previous champion keeps serving. Compare validation MAE
+and coverage in `ml.model_versions` (see the [model card](MODEL_CARD.md)). Do not relax
+the rule to force a promotion. A training *failure* (exception) also leaves the champion
+unchanged; inspect `analytics.run_health` and the MLflow summary.
+
+**Source format change.** Parsing or validation fails for every response. Run the opt-in
+live tests (`GRIDCAST_LIVE_TESTS=1 pytest -m live`) to confirm, compare against the
+provider's current documentation, and update the parser and fixtures together. Pause
+schedules meanwhile; failed runs publish nothing.
+
+**Quota pressure.** `python -m gridcast storage` reports database size against a 70% warning
+threshold (configured conservatively at 512 MiB; the Neon Free project limit is larger).
+Also check Neon compute/transfer, GitHub minutes and Render hours in each provider's usage
+page. To pause all cloud jobs set the repository variable `CLOUD_SCHEDULES_ENABLED` to
+anything other than `true`; manual dispatch still works. `raw-cleanup` (dry run by default)
+removes only raw samples past retention.
+
+**Redeploy or roll back the API.** Render deploys each commit that passes CI. To roll back,
+use Render's *Deploy specific commit* with the previous green SHA, then check
+`/health/live`, `/health/ready` and `/v1/forecasts/latest`. The API is read-only, so a
+rollback cannot affect stored data.
+
+**Roll back a model.** Inspect `analytics.model_health`, then
+`python -m gridcast rollback --source elexon --model-version N` with a previously promoted
+version. The next batch uses it; already published forecasts keep their original version.
+
+**Rotate a secret.** Reset the role password in Neon, update the GitHub `DATABASE_URL`
+secret (writer) or the Render `API_DATABASE_URL` (reader), redeploy, and verify before the
+next schedule. Full steps, including exposure handling, are in
+[cloud deployment](CLOUD.md#recovery-rotation-and-shutdown).
+
+**Shut down.** Disable schedules first, suspend or delete the Render service and the
+Streamlit app, export anything worth keeping, then delete the Neon project and revoke
+provider authorisations. Locally, `docker compose down` keeps volumes; only `down -v`
+deletes local data.

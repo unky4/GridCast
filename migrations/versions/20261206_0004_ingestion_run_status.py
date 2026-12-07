@@ -4,7 +4,7 @@ Revision ID: 0004
 Revises: 0003
 Create Date: 2026-12-06
 
-Phase 3 (ETL) needs to record outcomes the phase-2 schema could not express:
+Incremental ETL needs to record outcomes the initial schema could not express:
 
 - ``ops.pipeline_runs.status = 'partial'``: e.g. demand loaded but one weather location
   failed. "Succeeded" would hide the failure and "failed" would hide the usable demand.

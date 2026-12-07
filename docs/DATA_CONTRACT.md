@@ -117,7 +117,7 @@ Verified against the providers' documentation and small real responses. Re-verif
 ### `core.demand_versions`
 
 - **Grain:** one row per distinct reported *version* of half-hourly demand for `(source, metric, interval_start)`.
-- **Provenance:** Elexon INDO (phase 3; metric code `indo`) or `synthetic`. One series never mixes metrics.
+- **Provenance:** Elexon INDO (metric code `indo`) or `synthetic`. One series never mixes metrics.
 - **Columns:**
   - `demand_mw`: numeric(10,3), MW, 0–100,000;
   - `settlement_date`, `settlement_period` (1–50): both present or both NULL;

@@ -138,11 +138,20 @@ errors on an existing volume, inspect ownership before changing it; do not reset
 For authentication errors, check that passwords match the existing volume's roles.
 Never paste expanded `docker compose config`, inspect environments, or DB URLs into logs.
 
+The Compose project is named `gridcast` in `compose.yaml`, so **every checkout of this
+repository shares the same containers and volumes** by default. To run a second, independent
+copy (for example a fresh clone for testing), give it its own project name, e.g. add
+`COMPOSE_PROJECT_NAME=gridcast-test` to that clone's `.env`, and only ever run `down -v`
+with that name. With Docker Desktop, `mounts denied` on the `db` service means the
+repository is outside the folders Docker Desktop shares with its VM (on Linux, `/tmp` is
+not shared by default). Move the checkout under your home directory or add the folder in
+*Settings → Resources → File sharing*.
+
 ## Repeatable acceptance
 
 `docker/smoke.py` uses only Python's standard library and Docker CLI. With Python 3.12
 installed, Bash: `python3.12 docker/smoke.py`; PowerShell: `py -3.12 docker/smoke.py`.
-It uses project `gridcast-phase8`, `docker/compose-smoke.env`, separate named volumes and
+It uses project `gridcast-smoke`, `docker/compose-smoke.env`, separate named volumes and
 ports 15432/15000/18000/18501. It builds every target, migrates, trains on fixtures,
 runs two batches, asserts 48 forecast points, checks dashboard health, recreates DB/API/
 MLflow containers, compares stored predictions/artifact filenames, stops DB and asserts

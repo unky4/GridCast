@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gridcast"
-version = "0.1.0"
+version = "1.0.0"
 description = "Batch forecasting service for Great Britain electricity demand."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -28,12 +28,10 @@ dependencies = [
     "mlflow>=3.7,<4",
     "fastapi>=0.115,<1",
     "uvicorn>=0.30,<1",
-    "fastapi>=0.115,<1",
-    "uvicorn>=0.30,<1",
 ]
 
 [project.optional-dependencies]
-# Later phases add their own extras here (e.g. jobs, api) when they are implemented.
+# Development tools; runtime pins live in requirements/*.txt.
 dev = [
     "pip-tools>=7.5",
     "pytest>=8.3",

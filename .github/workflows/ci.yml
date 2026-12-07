@@ -134,4 +134,4 @@ jobs:
         run: python docker/smoke.py
       - name: Stop ephemeral stack (preserve volumes until runner disposal)
         if: always()
-        run: docker compose --env-file docker/compose-smoke.env -p gridcast-phase8 --profile jobs down
+        run: docker compose --env-file docker/compose-smoke.env -p gridcast-smoke --profile jobs down

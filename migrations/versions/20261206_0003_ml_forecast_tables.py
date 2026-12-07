@@ -4,8 +4,8 @@ Revision ID: 0003
 Revises: 0002
 Create Date: 2026-12-06
 
-ml.monitoring_results is deliberately NOT created yet: its columns depend on phase 5
-decisions (lead buckets, drift statistics) and will be added by a later migration.
+ml.monitoring_results is deliberately NOT created here: its columns depend on monitoring
+decisions (lead buckets, drift statistics) and are added by migration 0005.
 The writer's table privileges come from the default privileges set in 0001.
 """
 

@@ -1,7 +1,7 @@
 -- GridCast application login roles: writer (batch jobs) and reader (API / BI).
 --
 -- Run by an administrator role with CREATEROLE (local: the `postgres` superuser via
--- init_local.sh; Neon: see docs/DATA_CONTRACT.md "Roles" and phase 9). Idempotent: safe to
+-- init_local.sh; Neon: see docs/DATA_CONTRACT.md "Roles" and docs/CLOUD.md). Idempotent: safe to
 -- re-run. Passwords are NOT set here; set them separately, e.g. interactively in psql with
 --   \password gridcast_writer
 -- so they never appear in files, shell history or logs.

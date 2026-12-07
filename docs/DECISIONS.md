@@ -2,6 +2,26 @@
 
 Short records of decisions that are not obvious from the code. Format: context → decision → consequences. Newest last.
 
+## Key choices at a glance
+
+- **PostgreSQL rather than files.** Demand arrives late and gets revised, and forecasts must
+  be joined to outcomes that arrive a day later. Constraints, unique keys, transactions and
+  window functions express those rules directly, and roles separate who may write or read.
+  CSV or Parquet files would push deduplication, concurrency and access control into code.
+- **Batch rather than streaming.** The source publishes half-hourly with delays, and the
+  forecast is issued a few times a day. A scheduled job that starts, does bounded work and
+  exits is simpler to reason about, retry and pay for than a long-running consumer.
+- **Simple models.** A weekly seasonal baseline and a five-feature Ridge regression make
+  evaluation, leakage control and promotion the interesting part, and keep every prediction
+  explainable. A better model would need better inputs, not just a bigger learner.
+- **Model as JSON in PostgreSQL; MLflow for experiments only.** Coefficients, feature order
+  and metrics are small and validated, so the serving database can hold the durable registry
+  and promote models transactionally. No pickle loading, and no extra always-on service to
+  host. MLflow records runs locally (and ephemerally in CI jobs) for comparison.
+- **Free managed services.** Neon, GitHub Actions, Render and Streamlit Community Cloud cover
+  storage, compute, serving and UI without a billing account. The cost is cold starts and
+  best-effort scheduling, which the dashboard makes visible through explicit freshness.
+
 ## ADR-001 Dependency management: venv + pip-tools pinned requirements (2026-12-06)
 
 **Context.** Installs must be reproducible locally, in CI and later in Docker. The workflow should use the same dependency files on Linux, macOS and Windows.
@@ -232,7 +252,7 @@ returns 503. Readiness checks all required views and grants, independent of data
 Server-generated UUID request IDs correlate response headers/errors with structured request
 logs; request parameters, SQL and exception strings are excluded. Invalid inputs return
 422 without echoing input. No CORS middleware or auth is needed for the local/server-side
-aggregate-data demo. Hosted API deployment remains pending; gateway rate limiting is outside the current scope.
+aggregate-data demo. The hosted API is deployed on Render; gateway rate limiting is outside the current scope.
 
 ## ADR-020 API consumer and global run status
 
@@ -285,8 +305,8 @@ Owner connection remains local in ignored .env.cloud. Explicit host/database con
 is required by the local migration helper; no automatic migrations or cloud downgrades.
 Render's documented After CI Checks Pass setting is the intended API deploy gate; manual
 green-SHA deploy is a fallback and is not full CD. Existing Dockerfile and dashboard already
-support the provider PORT and API_BASE_URL secret-store configuration. Cloud completion
-requires actual account plan confirmation and execution evidence, still pending.
+support the provider PORT and API_BASE_URL secret-store configuration. The deployment was
+completed and verified on 2026-12-06/07; see [cloud deployment](CLOUD.md).
 
 ### Neon password initialisation correction
 

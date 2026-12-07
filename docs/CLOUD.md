@@ -207,10 +207,8 @@ Pause schedules at 70% of a quota; verify current plan limits instead of upgradi
 For failures, rotation, forward schema repair, rollback and cleanup, see
 [the operations runbook](RUNBOOK.md).
 
-Record actual run URLs, commit SHAs, verification times and screenshots as each service
-is deployed. Current verified milestone: initial Neon migration and role smoke on
-2026-12-06, revision 0008, database size 8,331,264 bytes; no cloud data/jobs yet.
-The initial milestone above preceded data bootstrap. Subsequent hosted evidence:
+Deployment record, in order. The initial Neon migration and role smoke test ran on
+2026-12-06 (revision 0008, database 8,331,264 bytes, before any data). Hosted evidence:
 
 - [CI run 47653451169](https://github.com/unky4/GridCast/actions/runs/47653451169): all three jobs passed.
 - [Backfill run 47654763954](https://github.com/unky4/GridCast/actions/runs/47654763954): succeeded
@@ -251,7 +249,8 @@ Neon contains one completed 48-point forecast for its invocation key, issued
 the public API serves the same ID and 48 points. See
 [scheduled-run verification](evidence/scheduled-batch-check.json).
 Weekly training remains configured Sunday 03:43 UTC. The scheduled batch path works
-without a local process; GitHub delivery time remains best effort.
+without a local process; GitHub delivery time remains best effort, and individual slots
+have been observed to arrive late or not at all.
 
 ### Recovery, rotation and shutdown
 

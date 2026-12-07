@@ -131,7 +131,7 @@ Run a SQL file: `docker compose exec -T db psql -U gridcast_owner -d gridcast < 
 
 From the host, GUI tools (DBeaver, pgAdmin, PyCharm) connect to `localhost:5432` with the role and password from `.env`.
 
-The packaged queries in `src/gridcast/sql/` (used by later phases) can be run from the CLI in a read-only transaction:
+The packaged queries in `src/gridcast/sql/` (used by the jobs, API and dashboard) can be run from the CLI in a read-only transaction:
 
 ```bash
 python -m gridcast db query --list
@@ -159,6 +159,12 @@ pytest -q                       # everything except live API tests (they skip)
 pytest -q -m "not integration"  # no database needed
 pytest -q -m integration        # PostgreSQL only
 ```
+
+The Docker acceptance check (`docker/smoke.py`) leaves a stopped, disposable database that
+also contains `gridcast_test`. To reuse it, start it with
+`docker compose --env-file docker/compose-smoke.env -p gridcast-smoke up -d --wait db` and
+point the three `TEST_*` URLs at `127.0.0.1:15432/gridcast_test`, using the local-only
+`owner-local-only`, `writer-local-only` and `reader-local-only` passwords from `compose.yaml`.
 
 Live API smoke tests are **opt-in**. They send a handful of tiny requests to Elexon and Open-Meteo and write nothing:
 
